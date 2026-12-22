@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chitloom — Business records for Zambia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07110f; --card: #10231f; --card-2: #142b26;
+      --border: rgba(255,255,255,0.09); --text: #f2f7f5; --muted: #9bb3ac;
+      --accent: #34d399; --accent-soft: rgba(52,211,153,0.14); --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family:'Inter', sans-serif; background:radial-gradient(circle at top right, #12332b 0%, var(--bg) 45%); color:var(--text); line-height:1.5; }
+    a { color:inherit; text-decoration:none; }
+    .container { max-width:1120px; margin:0 auto; padding:0 24px; }
+    nav { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.15rem; cursor:pointer; }
+    .brand-mark { width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,#34d399,#0f766e); display:grid; place-items:center; font-weight:800; color:#052e22; }
+    .nav-links { display:flex; gap:26px; font-size:0.9rem; color:var(--muted); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:11px 18px; border-radius:10px; font-weight:600; font-size:0.9rem; cursor:pointer; border:1px solid transparent; }
+    .btn-primary { background:var(--accent); color:#052e22; }
+    .btn-ghost { border-color:var(--border); background:rgba(255,255,255,0.03); color:var(--text); }
+    .hero { display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:center; padding:56px 0 80px; }
+    .pill { display:inline-flex; background:var(--accent-soft); color:var(--accent); font-size:0.8rem; font-weight:600; padding:6px 12px; border-radius:999px; margin-bottom:20px; }
+    h1 { font-size:clamp(2.1rem,4.2vw,3.2rem); line-height:1.08; letter-spacing:-0.035em; margin-bottom:18px; }
+    .hero p { color:var(--muted); font-size:1.05rem; max-width:520px; margin-bottom:28px; }
+    .mock { background:linear-gradient(180deg,var(--card-2),var(--card)); border:1px solid var(--border); border-radius:20px; padding:22px; }
+    .mock-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .mock-title { font-size:0.85rem; color:var(--muted); }
+    .mock-badge { font-size:0.72rem; color:var(--accent); background:var(--accent-soft); padding:4px 9px; border-radius:999px; }
+    .mock-amount { font-size:2rem; font-weight:800; letter-spacing:-0.03em; }
+    .mock-sub { font-size:0.8rem; color:var(--muted); margin-bottom:16px; }
+    .add-form { display:grid; grid-template-columns:1fr 100px 90px auto; gap:8px; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border); }
+    input, select { background:rgba(0,0,0,0.3); border:1px solid var(--border); color:var(--text); padding:9px 10px; border-radius:8px; font-size:0.85rem; font-family:inherit; }
+    .tx-row { display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-top:1px solid var(--border); font-size:0.88rem; gap:10px; }
+    .tx-left strong { display:block; }
+    .tx-left span { font-size:0.75rem; color:var(--muted); }
+    .tx-amt { color:var(--accent); font-weight:600; white-space:nowrap; }
+    .tx-amt.expense { color:var(--danger); }
+    .delete-btn { background:none; border:none; color:var(--muted); cursor:pointer; margin-left:6px; }
+    section { padding:64px 0; }
+    .kicker { color:var(--accent); font-size:0.78rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:12px; }
+    h2 { font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-0.03em; margin-bottom:14px; }
+    .section-lead { color:var(--muted); max-width:560px; margin-bottom:38px; }
+    .tags { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:38px; }
+    .tag { padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:rgba(255,255,255,0.03); font-size:0.88rem; }
+    .steps, .features { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+    .step, .feature { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; }
+    .step-num { color:var(--accent); font-weight:700; font-size:0.85rem; margin-bottom:12px; }
+    .step h3, .feature h3 { font-size:1.02rem; margin-bottom:8px; }
+    .step p, .feature p { color:var(--muted); font-size:0.9rem; }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+    .profile-card { background:linear-gradient(145deg,#12332b,#0b1c18); border:1px solid var(--border); border-radius:20px; padding:28px; }
+    .profile-stats { display:flex; gap:28px; margin:18px 0; font-size:0.85rem; }
+    .profile-stats span { color:var(--muted); display:block; font-size:0.72rem; }
+    .pricing-card { max-width:440px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:30px; }
+    .price { font-size:2.6rem; font-weight:800; margin:8px 0 4px; }
+    .plan-list { list-style:none; margin:22px 0 26px; display:grid; gap:12px; font-size:0.9rem; }
+    .plan-list li::before { content:"✓"; color:var(--accent); margin-right:10px; }
+    footer { border-top:1px solid var(--border); padding:36px 0; color:var(--muted); font-size:0.82rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:28px; width:100%; max-width:400px; }
+    .modal h3 { margin-bottom:16px; }
+    .modal input { width:100%; margin-bottom:12px; }
+    .modal .switch { text-align:center; font-size:0.85rem; color:var(--muted); margin-top:14px; }
+    .modal .switch a { color:var(--accent); cursor:pointer; }
+    .error { color:var(--danger); font-size:0.85rem; margin-bottom:8px; }
+    .user-bar { display:flex; gap:10px; align-items:center; font-size:0.85rem; color:var(--muted); }
+    .hidden { display:none; }
+    @media (max-width:860px) {
+      .hero, .split { grid-template-columns:1fr; }
+      .steps, .features { grid-template-columns:1fr; }
+      .nav-links { display:none; }
+      .add-form { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <div class="brand" onclick="location.reload()"><div class="brand-mark">C</div>Chitloom</div>
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div id="nav-auth">
+        <button class="btn btn-primary" onclick="openModal('signup')">Sign up free</button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container">
+    <section class="hero" id="workspace">
+      <div>
+        <div class="pill">Built for small businesses in Zambia</div>
+        <h1>Turn everyday sales into lender-ready business records.</h1>
+        <p>Chitloom brings your mobile-money activity and cash sales together in one clear record—so you can see how your business is doing and share its story when you’re ready.</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openModal('signup')">Start free</button>
+          <a href="#how" class="btn btn-ghost">See how it works</a>
+        </div>
+      </div>
+
+      <div class="mock">
+        <div class="mock-head">
+          <span class="mock-title" id="workspace-title">My business · Live workspace</span>
+          <span class="mock-badge">This week</span>
+        </div>
+        <div class="mock-amount" id="total-amount">ZMW 0</div>
+        <div class="mock-sub">Net this week (Income − Expenses)</div>
+
+        <div id="logged-out-notice" style="padding:20px 0; color:var(--muted); font-size:0.9rem;">
+          <p style="margin-bottom:12px;">Sign up or log in to start recording your sales and expenses.</p>
+          <button class="btn btn-primary" onclick="openModal('signup')">Create free account</button>
+        </div>
+
+        <div id="workspace-controls" class="hidden">
+          <form class="add-form" id="tx-form">
+            <input type="text" id="tx-title" placeholder="e.g. Cash sale, Stock cost" required />
+            <input type="number" id="tx-amount" placeholder="Amount" min="1" required />
+            <select id="tx-type">
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+          <div id="tx-list"></div>
+
+          <!-- SHARE PROFILE -->
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Share with a lender</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" style="font-size:0.8rem; padding:8px 12px;" onclick="generateShare()">Generate share link</button>
+              <button class="btn btn-ghost" style="font-size:0.8rem; padding:8px 12px;" onclick="revokeShare()">Revoke link</button>
+            </div>
+            <div id="share-result" style="margin-top:10px; font-size:0.8rem; color:var(--accent); word-break:break-all;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="container">
+    <section id="how">
+      <div class="kicker">Made for the way business happens</div>
+      <h2>Good records, made simple</h2>
+      <p class="section-lead">Skip the complicated books. Chitloom helps turn the money moving through your business into a record you can actually use.</p>
+      <div class="tags">
+        <div class="tag">Market stalls</div><div class="tag">Salons</div><div class="tag">Tuck shops</div><div class="tag">Independent traders</div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">01</div><h3>Bring in your money activity</h3><p>Use mobile-money messages or statements to capture the sales and costs flowing through your business.</p></div>
+        <div class="step"><div class="step-num">02</div><h3>Add cash in a quick chat</h3><p>Record cash sales in a simple chat-style flow. No spreadsheet or bookkeeping language required.</p></div>
+        <div class="step"><div class="step-num">03</div><h3>Build a record you can share</h3><p>See your business activity come together in a clear profile to share with a potential finance provider.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="container">
+    <section id="features">
+      <div class="kicker">The everyday, made useful</div>
+      <h2>Small sales add up. Your records should too.</h2>
+      <div class="features">
+        <div class="feature"><h3>Mobile money, organized</h3><p>Bring in messages or statements, then see the business activity behind the transactions.</p></div>
+        <div class="feature"><h3>Cash sales, captured</h3><p>Add cash sales and costs in plain language, as easily as sending a message.</p></div>
+        <div class="feature"><h3>Useful tools as you grow</h3><p>Keep an eye on income and expenses, with invoicing and tax-ready reports planned.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="container">
+    <section>
+      <div class="split">
+        <div>
+          <div class="kicker">A clearer way to be seen</div>
+          <h2>Make your business easier to understand.</h2>
+          <p class="section-lead">Bring your records together into a shareable business credit profile—and choose when to share it with microfinance, fintech or supplier-credit providers.</p>
+        </div>
+        <div class="profile-card">
+          <div class="kicker" style="margin-bottom:10px;">BUSINESS PROFILE</div>
+          <h3>The story behind your business.</h3>
+          <div class="profile-stats">
+            <div><span>Income</span><strong id="profile-income">ZMW 0</strong></div>
+            <div><span>Expenses</span><strong id="profile-expense">ZMW 0</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="container">
+    <section id="pricing">
+      <div class="kicker">Straightforward by design</div>
+      <h2>Useful records should feel within reach.</h2>
+      <div class="pricing-card">
+        <div class="kicker">PLANNED STARTER PLAN</div>
+        <div class="price">~$3 <small>USD / month</small></div>
+        <ul class="plan-list">
+          <li>Organized income and expenses</li>
+          <li>Simple cash-sale entry</li>
+          <li>A profile you control and can share</li>
+        </ul>
+        <button class="btn btn-primary" style="width:100%;" onclick="openModal('signup')">Start a conversation</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="container">
+    <footer>
+      <div>© 2026 Chitloom · Built for small businesses in Zambia</div>
+      <div><a href="/admin" style="color:var(--muted);">Admin</a></div>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal">
+      <h3 id="modal-title">Create your account</h3>
+      <div id="modal-error" class="error"></div>
+      <input id="auth-business" type="text" placeholder="Business name (e.g. Grace's Salon)" />
+      <input id="auth-email" type="email" placeholder="Email address" />
+      <input id="auth-password" type="password" placeholder="Password" />
+      <button class="btn btn-primary" style="width:100%;" onclick="submitAuth()" id="auth-submit">Sign up</button>
+      <div class="switch">
+        <span id="switch-text">Already have an account?</span>
+        <a onclick="toggleMode()" id="switch-link">Log in</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mode = 'signup';
+    const tokenKey = 'chitloom_token';
+
+    function openModal(m) {
+      mode = m;
+      document.getElementById('auth-modal').classList.add('open');
+      document.getElementById('modal-error').textContent = '';
+      document.getElementById('auth-business').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('modal-title').textContent = mode === 'signup' ? 'Create your account' : 'Welcome back';
+      document.getElementById('auth-submit').textContent = mode === 'signup' ? 'Sign up' : 'Log in';
+      document.getElementById('switch-text').textContent = mode === 'signup' ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('switch-link').textContent = mode === 'signup' ? 'Log in' : 'Sign up';
+    }
+
+    function toggleMode() {
+      openModal(mode === 'signup' ? 'login' : 'signup');
+    }
+
+    async function submitAuth() {
+      const businessName = document.getElementById('auth-business').value.trim();
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('modal-error');
+      errEl.textContent = '';
+
+      const endpoint = mode === 'signup' ? '/api/signup' : '/api/login';
+      const payload = mode === 'signup' ? { businessName, email, password } : { email, password };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Something went wrong';
+        return;
+      }
+
+      localStorage.setItem(tokenKey, data.token);
+      localStorage.setItem('chitloom_user', JSON.stringify(data.user));
+      document.getElementById('auth-modal').classList.remove('open');
+      initWorkspace();
+    }
+
+    async function logout() {
+      const token = localStorage.getItem(tokenKey);
+      if (token) {
+        await fetch('/api/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+      }
+      localStorage.removeItem(tokenKey);
+      localStorage.removeItem('chitloom_user');
+      initWorkspace();
+    }
+
+    async function initWorkspace() {
+      const token = localStorage.getItem(tokenKey);
+      const user = JSON.parse(localStorage.getItem('chitloom_user') || 'null');
+      const navAuth = document.getElementById('nav-auth');
+      const notice = document.getElementById('logged-out-notice');
+      const controls = document.getElementById('workspace-controls');
+
+      if (!token || !user) {
+        navAuth.innerHTML = `<button class="btn btn-primary" onclick="openModal('signup')">Sign up free</button>`;
+        notice.style.display = 'block';
+        controls.classList.add('hidden');
+        document.getElementById('total-amount').textContent = 'ZMW 0';
+        document.getElementById('workspace-title').textContent = 'My business · Live workspace';
+        return;
+      }
+
+      const meRes = await fetch('/api/me', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (!meRes.ok) {
+        localStorage.removeItem(tokenKey);
+        localStorage.removeItem('chitloom_user');
+        return initWorkspace();
+      }
+
+      navAuth.innerHTML = `
+        <div class="user-bar">
+          <span>👋 ${user.businessName}</span>
+          <button class="btn btn-ghost" onclick="logout()">Log out</button>
+        </div>
+      `;
+      notice.style.display = 'none';
+      controls.classList.remove('hidden');
+      document.getElementById('workspace-title').textContent = `${user.businessName} · Live workspace`;
+      loadTransactions();
+    }
+
+    async function loadTransactions() {
+      const token = localStorage.getItem(tokenKey);
+      if (!token) return;
+
+      const res = await fetch('/api/transactions', { headers: { 'Authorization': `Bearer ${token}` } });
+      if (!res.ok) return;
+      const txs = await res.json();
+
+      const list = document.getElementById('tx-list');
+      list.innerHTML = '';
+      let income = 0, expense = 0;
+
+      if (txs.length === 0) {
+        list.innerHTML = `<div style="padding:14px 0; color:var(--muted); font-size:0.85rem;">No transactions yet. Add your first one above! 👆</div>`;
+      }
+
+      txs.forEach(tx => {
+        if (tx.type === 'expense') expense += Number(tx.amount);
+        else income += Number(tx.amount);
+
+        const row = document.createElement('div');
+        row.className = 'tx-row';
+        row.innerHTML = `
+          <div class="tx-left">
+            <strong>${tx.title}</strong>
+            <span>${tx.date || 'Recent'}</span>
+          </div>
+          <div>
+            <span class="tx-amt ${tx.type === 'expense' ? 'expense' : ''}">
+              ${tx.type === 'expense' ? '-' : '+'} ZMW ${Number(tx.amount).toLocaleString()}
+            </span>
+            <button class="delete-btn" onclick="deleteTx(${tx.id})">✕</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      document.getElementById('total-amount').textContent = `ZMW ${(income - expense).toLocaleString()}`;
+      document.getElementById('profile-income').textContent = `ZMW ${income.toLocaleString()}`;
+      document.getElementById('profile-expense').textContent = `ZMW ${expense.toLocaleString()}`;
+    }
+
+    document.getElementById('tx-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = localStorage.getItem(tokenKey);
+      const title = document.getElementById('tx-title').value.trim();
+      const amount = Number(document.getElementById('tx-amount').value);
+      const type = document.getElementById('tx-type').value;
+
+      await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ title, amount, type })
+      });
+
+      document.getElementById('tx-title').value = '';
+      document.getElementById('tx-amount').value = '';
+      loadTransactions();
+    });
+
+    async function deleteTx(id) {
+      const token = localStorage.getItem(tokenKey);
+      await fetch(`/api/transactions/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      loadTransactions();
+    }
+
+    async function generateShare() {
+      const token = localStorage.getItem(tokenKey);
+      const res = await fetch('/api/share', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      const fullUrl = `${window.location.origin}${data.url}`;
+      document.getElementById('share-result').innerHTML = `Shareable link: <a href="${data.url}" target="_blank" style="text-decoration:underline;">${fullUrl}</a>`;
+    }
+
+    async function revokeShare() {
+      const token = localStorage.getItem(tokenKey);
+      await fetch('/api/share', {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      document.getElementById('share-result').textContent = 'Share link revoked. Nobody can view your profile until you generate a new one.';
+    }
+
+    initWorkspace();
+  </script>
+</body>
+</html>

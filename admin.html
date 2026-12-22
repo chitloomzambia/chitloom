@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chitloom Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07110f; --card: #10231f; --border: rgba(255,255,255,0.09);
+      --text: #f2f7f5; --muted: #9bb3ac; --accent: #34d399; --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 40px 20px; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    h1 { font-size: 1.8rem; margin-bottom: 6px; }
+    .sub { color: var(--muted); margin-bottom: 30px; font-size: 0.9rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: var(--text); }
+    button { background: var(--accent); color: #052e22; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button.danger { background: rgba(248,113,113,0.15); color: var(--danger); }
+    .error { color: var(--danger); font-size: 0.85rem; margin-top: 8px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .stat .num { font-size: 1.8rem; font-weight: 800; }
+    .stat .label { color: var(--muted); font-size: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    .hidden { display: none; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .score-pill {
+      display: inline-block;
+      background: rgba(52,211,153,0.14);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header-row">
+      <div>
+        <h1>Chitloom Admin</h1>
+        <p class="sub">Manage all businesses using your platform</p>
+      </div>
+      <button id="logout-btn" class="danger hidden" onclick="logout()">Log out</button>
+    </div>
+
+    <div id="login-box" class="card" style="max-width: 400px;">
+      <h3 style="margin-bottom: 14px;">Admin Login</h3>
+      <input id="email" type="email" placeholder="admin@chitloom.zm" value="admin@chitloom.zm" />
+      <input id="password" type="password" placeholder="Password" value="admin123" />
+      <button onclick="login()" style="width: 100%;">Sign in</button>
+      <div id="login-error" class="error"></div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <div class="stats">
+        <div class="stat"><div class="num" id="total-biz">0</div><div class="label">Registered businesses</div></div>
+        <div class="stat"><div class="num" id="total-tx">0</div><div class="label">Total transactions recorded</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 14px;">All businesses</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Email</th>
+                <th>Score</th>
+                <th>Transactions</th>
+                <th>Income</th>
+                <th>Expenses</th>
+                <th>Net</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="biz-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tokenKey = 'chitloom_admin_token';
+
+    async function login() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errEl = document.getElementById('login-error');
+      errEl.textContent = '';
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Login failed';
+        return;
+      }
+      if (data.user.role !== 'admin') {
+        errEl.textContent = 'This account is not an admin account.';
+        return;
+      }
+      localStorage.setItem(tokenKey, data.token);
+      showDashboard();
+    }
+
+    async function logout() {
+      const token = localStorage.getItem(tokenKey);
+      await fetch('/api/logout', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      localStorage.removeItem(tokenKey);
+      location.reload();
+    }
+
+    async function showDashboard() {
+      const token = localStorage.getItem(tokenKey);
+      if (!token) return;
+
+      const res = await fetch('/api/admin/users', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        localStorage.removeItem(tokenKey);
+        return;
+      }
+      const data = await res.json();
+
+      document.getElementById('login-box').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.remove('hidden');
+
+      document.getElementById('total-biz').textContent = data.totalBusinesses;
+      document.getElementById('total-tx').textContent = data.totalTransactions;
+
+      const tbody = document.getElementById('biz-rows');
+      tbody.innerHTML = '';
+      data.businesses.forEach(b => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${b.businessName}</strong></td>
+          <td>${b.email}</td>
+          <td><span class="score-pill">${b.score ?? '—'}</span></td>
+          <td>${b.txCount}</td>
+          <td>ZMW ${b.income.toLocaleString()}</td>
+          <td>ZMW ${b.expense.toLocaleString()}</td>
+          <td>ZMW ${b.net.toLocaleString()}</td>
+          <td><button class="danger" onclick="deleteBiz(${b.id})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deleteBiz(id) {
+      if (!confirm('Delete this business and all its transactions?')) return;
+      const token = localStorage.getItem(tokenKey);
+      await fetch(`/api/admin/users/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      showDashboard();
+    }
+
+    showDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Credit Profile — Chitloom</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07110f;
+      --card: #10231f;
+      --border: rgba(255,255,255,0.09);
+      --text: #f2f7f5;
+      --muted: #9bb3ac;
+      --accent: #34d399;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, #12332b 0%, var(--bg) 45%);
+      color: var(--text);
+      padding: 40px 20px;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .wrap { max-width: 720px; margin: 0 auto; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 24px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #34d399, #0f766e);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #052e22;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .kicker {
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 24px;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 24px;
+      padding: 18px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .score-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 6px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .score-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .score-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat .num {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+
+    .tx-amt {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tx-amt.expense { color: var(--danger); }
+
+    .fine {
+      color: var(--muted);
+      font-size: 0.75rem;
+      margin-top: 18px;
+      line-height: 1.6;
+      padding: 0 4px;
+    }
+
+    .error-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .error-box h2 {
+      margin-bottom: 8px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .stats { grid-template-columns: 1fr; }
+      .score-box { flex-direction: column; align-items: flex-start; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      Chitloom
+    </div>
+
+    <div id="content">Loading profile...</div>
+
+    <div class="fine">
+      This profile is generated from business records recorded on Chitloom.
+      Each lender makes its own credit decisions; Chitloom does not guarantee
+      approval, offers, or terms. The business owner controls when this link is active.
+    </div>
+  </div>
+
+  <script>
+    async function loadProfile() {
+      const token = window.location.pathname.split('/').pop();
+      const content = document.getElementById('content');
+
+      try {
+        const res = await fetch(`/api/share/${token}`, { cache: 'no-store' });
+
+        if (!res.ok) {
+          content.innerHTML = `
+            <div class="error-box">
+              <h2>Profile unavailable</h2>
+              <p style="color:var(--muted); margin-top:8px;">
+                This link is invalid or has been revoked by the business owner.
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        const d = await res.json();
+
+        const joinedDate = d.joined
+          ? new Date(d.joined).toLocaleDateString('en-GB', {
+              day: 'numeric', month: 'short', year: 'numeric'
+            })
+          : '—';
+
+        const recentHtml = d.recent.length
+          ? d.recent.map(tx => `
+              <div class="tx-row">
+                <div>
+                  <strong>${tx.title}</strong>
+                  <div style="color:var(--muted); font-size:0.75rem;">${tx.date || 'Recent'}</div>
+                </div>
+                <div class="tx-amt ${tx.type === 'expense' ? 'expense' : ''}">
+                  ${tx.type === 'expense' ? '-' : '+'} ZMW ${Number(tx.amount).toLocaleString()}
+                </div>
+              </div>
+            `).join('')
+          : '<p style="color:var(--muted); font-size:0.85rem; padding:8px 0;">No transactions recorded yet.</p>';
+
+        content.innerHTML = `
+          <div class="card">
+            <div class="kicker">Business Credit Profile</div>
+            <h1>${d.businessName}</h1>
+            <div class="sub">Business record shared via Chitloom</div>
+
+            <div class="score-box">
+              <div class="score-circle">${d.score}</div>
+              <div>
+                <div class="score-label">Chitloom Business Score</div>
+                <div class="score-sub">
+                  Based on ${d.txCount} recorded transaction${d.txCount === 1 ? '' : 's'} (out of 100)
+                </div>
+              </div>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="num">ZMW ${d.income.toLocaleString()}</div>
+                <div class="label">Total Income</div>
+              </div>
+              <div class="stat">
+                <div class="num">ZMW ${d.expense.toLocaleString()}</div>
+                <div class="label">Total Expenses</div>
+              </div>
+              <div class="stat">
+                <div class="num">ZMW ${d.net.toLocaleString()}</div>
+                <div class="label">Net Balance</div>
+              </div>
+            </div>
+
+            <div class="meta-row">
+              <span>Business joined: ${joinedDate}</span>
+              <span>Records: ${d.txCount} transactions</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="kicker">Recent activity</div>
+            ${recentHtml}
+          </div>
+        `;
+      } catch (err) {
+        content.innerHTML = `
+          <div class="error-box">
+            <h2>Could not load profile</h2>
+            <p style="color:var(--muted); margin-top:8px;">
+              Please check your connection and try again.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

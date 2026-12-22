@@ -1,0 +1,9 @@
+{
+  "name": "chitloom",
+  "version": "1.0.0",
+  "description": "Chitloom - Business records for Zambian small businesses",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
